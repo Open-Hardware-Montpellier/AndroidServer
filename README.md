@@ -18,6 +18,39 @@ Captures prises directement sur le Galaxy A3. Clique sur une image pour l’ouvr
 
 Vues de détail : [Accès à distance](assets/captures/02-acces-a-distance.png), [Réglages Node-RED et web](assets/captures/04-node-red-reglages.png) et [Réglages Mosquitto](assets/captures/06-mosquitto-reglages.png).
 
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph DISTANT["Depuis Internet"]
+        USER["Navigateur distant"]
+        CF["Cloudflare Tunnel<br/>Adresse HTTPS publique"]
+        GOOGLE["Google Cloud<br/>Connexion OAuth à l’éditeur"]
+        USER -->|"Accès distant"| CF
+        USER <-->|"Connexion Google si activée"| GOOGLE
+    end
+
+    subgraph LOCAL["Chez toi · Réseau Wi-Fi local"]
+        PC["PC et appareils sur le Wi-Fi"]
+
+        subgraph A3["Galaxy A3 · Termux"]
+            TUNNEL["Connecteur cloudflared"]
+            NR["Node-RED · port 1880"]
+            MQTT["Mosquitto · port 1883<br/>MQTT local uniquement"]
+            CAM["Caméra du téléphone"]
+
+            TUNNEL -->|"Relais HTTP sur localhost"| NR
+            NR -->|"Capture à la demande"| CAM
+        end
+
+        PC -->|"Accès local à Node-RED"| NR
+        PC <-->|"Messages MQTT"| MQTT
+    end
+
+    TUNNEL <-->|"Tunnel ouvert par le téléphone"| CF
+    NR -.->|"Vérifie l’identité Google"| GOOGLE
+```
+
 ## Prérequis
 
 - Un téléphone Android fonctionnel, son câble USB **de données** et un accès Wi-Fi.
