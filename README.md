@@ -8,6 +8,16 @@ Le résultat, c’est **Serveur A3**, une application Android qui pilote Mosquit
 
 Ce dépôt contient la présentation et le guide de reproduction. Le prompt à la fin sert à recréer une application adaptée au téléphone disponible.
 
+## L’application en images
+
+Captures prises directement sur le Galaxy A3. Clique sur une image pour l’ouvrir en taille réelle.
+
+| Général | Node-RED | Mosquitto | Maintenance |
+| --- | --- | --- | --- |
+| [<img src="assets/captures/01-general.png" alt="État des services dans Général" width="160">](assets/captures/01-general.png) | [<img src="assets/captures/03-node-red.png" alt="Commandes et connexion à Node-RED" width="160">](assets/captures/03-node-red.png) | [<img src="assets/captures/05-mosquitto.png" alt="Commandes et réglages Mosquitto" width="160">](assets/captures/05-mosquitto.png) | [<img src="assets/captures/07-maintenance.png" alt="Journaux et vérification des composants" width="160">](assets/captures/07-maintenance.png) |
+
+Vues de détail : [Accès à distance](assets/captures/02-acces-a-distance.png), [Réglages Node-RED et web](assets/captures/04-node-red-reglages.png) et [Réglages Mosquitto](assets/captures/06-mosquitto-reglages.png).
+
 ## Prérequis
 
 - Un téléphone Android fonctionnel, son câble USB **de données** et un accès Wi-Fi.
@@ -72,6 +82,23 @@ Sous macOS ou Linux, utilise `./gradlew` et des chemins avec `/`. Si plusieurs a
 Avec [Termux:API](https://github.com/termux/termux-api), le paquet `termux-api` et l’autorisation caméra, un nœud `exec` peut déclencher `termux-camera-photo`. Le flow lit le JPEG et le renvoie avec `Content-Type: image/jpeg` pour l’afficher dans le navigateur. La démo utilise une image à la demande.
 
 Sur l’A3, on a vérifié le démarrage et l’arrêt, le trafic MQTT, l’accès à l’éditeur par tunnel et la capture depuis un flow. Les services sont restés joignables pendant un essai écran éteint. La capture écran éteint et la disponibilité sur plusieurs jours restent à vérifier.
+
+### 4. Connecter l’éditeur Node-RED avec Google
+
+Serveur A3 propose deux modes pour **l’éditeur et son API d’administration** : mot de passe ou Google. Le mode Google passe par OAuth directement dans Node-RED, via la stratégie Passport Google. Il fonctionne derrière le tunnel Cloudflare. [Documentation Node-RED sur les stratégies OAuth](https://nodered.org/docs/user-guide/runtime/securing-node-red/#oauthopenid-based-authentication)
+
+1. Dans **Google Cloud → Google Auth Platform**, configure les informations de l’application et son audience. Si l’application OAuth est en mode **Test**, ajoute les comptes qui doivent pouvoir se connecter dans la liste des utilisateurs de test.
+2. Crée un client OAuth de type **Application Web** et ajoute l’URI de redirection exacte. Remplace le domaine de l’exemple par celui de ton éditeur Node-RED.
+
+   ```text
+   https://nodered.example.org/auth/strategy/callback
+   ```
+
+3. Télécharge le JSON du client OAuth, copie-le sur le téléphone, puis ouvre **Serveur A3 → Node-RED → Connexion avec Google → Importer le JSON Google**. L’import remplit l’identifiant du client et le secret. Garde ce fichier privé.
+4. Ajoute dans Serveur A3 les adresses Google qui peuvent administrer Node-RED. Sépare-les par des virgules ou des retours à la ligne. Le JSON ne contient pas cette liste.
+5. Avec le tunnel actif, appuie sur **Activer**, puis ouvre l’éditeur via son adresse HTTPS et clique sur **Se connecter avec Google**. Si la connexion échoue, tu peux revenir au mot de passe depuis le téléphone.
+
+La liste Google Cloud autorise les testeurs à utiliser l’application OAuth. La liste dans Serveur A3 décide quels comptes Google vérifiés peuvent administrer Node-RED, y compris si l’application OAuth passe en production. Les pages et API créées par les flows, comme la caméra, suivent leur propre réglage web. [Configuration OAuth Google](https://developers.google.com/identity/openid-connect/openid-connect)
 
 ## Prompt à copier pour reproduire le projet
 
